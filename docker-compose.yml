@@ -1,0 +1,30 @@
+services:
+  nasbox:
+    # Pour la publication GitHub / V1 publique, privilégie une image taguée (ex. ghcr.io/<user>/nasbox:v1.0.0)
+    # plutôt que `build: .` si tu déploies depuis Portainer / GHCR.
+    build: .
+    restart: unless-stopped
+    user: "1000:1000"
+    ports:
+      - "8089:8080"
+    environment:
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_TLS: ${SMTP_TLS:-starttls}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_FROM: ${SMTP_FROM:-}
+      ADMIN_USER: ${ADMIN_USER:-admin}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}   # À renseigner uniquement au 1er démarrage via .env / secret
+      COOKIE_SECURE: ${COOKIE_SECURE:-true}
+      TRUSTED_PROXY: ${TRUSTED_PROXY:-}     # Ex. IP/32 du proxy ou réseau Docker dédié cloudflared
+      DATA_MOUNTS: ${DATA_MOUNTS:-disk1:/mnt/disk1,disk2:/mnt/disk2}
+      CACHE_DIR: /cache
+      CONFIG_DIR: /config
+      GOMEMLIMIT: ${GOMEMLIMIT:-256MiB}
+      TZ: ${TZ:-Europe/Brussels}
+    volumes:
+      - ${DATA_DISK1:-./data/disk1}:/mnt/disk1
+      - ${DATA_DISK2:-./data/disk2}:/mnt/disk2
+      - ${CACHE_DIR_HOST:-./cache}:/cache
+      - ${CONFIG_DIR_HOST:-./config}:/config
